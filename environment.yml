@@ -1,0 +1,17 @@
+name: gcbn-fe-uq
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - pyyaml
+  - joblib
+  - threadpoolctl
+  - tqdm
+  - jupyter
+  - pip
+  - pip:
+      - py-banshee==1.1.2

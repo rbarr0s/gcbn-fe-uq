@@ -1,0 +1,68 @@
+seed: 42
+n_fit: 20000
+n_mc: 20000
+mesh: meshes/beam_geo_1D.msh
+adopted_order: 7
+parent_mode: mesh
+fit_orders:
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+gp_lengthscale_bounds:
+- 0.005
+- 1.0
+gp_grid_points: 250
+force: 500000.0
+area: 0.000314159265
+marginals:
+  E:
+    dist_type: uniform
+    lower: 160000000000.0
+    upper: 240000000000.0
+  eta:
+    dist_type: uniform
+    lower: 800000000.0
+    upper: 1200000000.0
+latent:
+  E_lengthscale: 0.25
+  eta_global_lengthscale: 0.2
+  eta_block_lengthscales:
+  - 0.08
+  - 0.12
+  - 0.05
+  - 0.3
+  eta_global_variance: 0.25
+  eta_block_variances:
+  - 0.75
+  - 0.75
+  - 0.75
+  - 0.75
+marginal_case: main_uniform_uniform

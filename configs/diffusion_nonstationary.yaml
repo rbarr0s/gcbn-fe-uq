@@ -1,0 +1,32 @@
+seed: 42
+n_fit: 20000
+n_mc: 20000
+mesh: meshes/fine_square_plate_hole_tri.msh
+forcing: 1.0
+mu_marginal:
+  dist_type: uniform
+  lower: 0.8
+  upper: 1.2
+reference:
+  ell_min: 0.05
+  ell_max: 0.3
+  hole_radius: 0.25
+  beta: 5.0
+gp_lengthscale_bounds:
+- 0.03
+- 0.6
+selected_roots:
+- 401
+- 489
+orders:
+- 1
+- 2
+- 3
+add_same_layer: true
+same_layer_order: x_then_y
+root_sweep:
+  max_roots: 12
+  cases_per_root_count: 25
+  jobs: 1
+sw2_projections: 256
+adopted_order: 3

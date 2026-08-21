@@ -1,0 +1,28 @@
+seed: 42
+n_fit: 20000
+n_mc: 20000
+mesh: meshes/square_plate_crossed_ellipses.msh
+forcing: 1.0
+mu_marginal:
+  dist_type: uniform
+  lower: 0.8
+  upper: 1.2
+reference:
+  geodesic_lengthscale: 0.3
+gp_lengthscale_bounds:
+- 0.01
+- 0.8
+gp_grid_points: 250
+roots:
+- 773
+- 768
+- 764
+- 770
+orders:
+- 1
+- 2
+- 3
+add_same_layer: true
+same_layer_order: x_then_y
+sw2_projections: 256
+adopted_order: 3

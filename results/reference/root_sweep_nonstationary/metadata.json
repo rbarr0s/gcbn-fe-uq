@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "n_fit": 20000,
+  "orders": [
+    1,
+    2,
+    3
+  ],
+  "max_roots": 12,
+  "cases_per_root_count": 25,
+  "graph_definition": "base BFS/same-layer DAG + ancestors within directed graph distance <= k",
+  "same_layer_parent_cap": null
+}
