@@ -21,21 +21,20 @@ gcbn-fe-uq/
 │   ├── copula.py                # latent-to-physical marginal mapping
 │   ├── wasserstein.py           # Gaussian W2 and sliced W2 metrics
 │   ├── linalg.py                # symmetric/PSD linear-algebra utilities
-│   ├── mesh.py                  # Gmsh mesh readers and adjacency
-│   ├── random.py                # deterministic random streams
+│   ├── mesh.py                  # Gmsh mesh readers and adjacency definition
+│   ├── random.py                # deterministic random streams, master seed definition
 │   ├── io.py                    # result-file loading helpers
 │   ├── plotting.py              # shared paper plotting helpers
 │   └── fem/
 │       ├── pullout.py
 │       └── diffusion.py
 ├── configs/                     # paper-scale settings
-├── meshes/                      # frozen meshes used in the manuscript
-├── scripts/                     # numerical experiment runners
+├── meshes/                      # meshes used in the manuscript
+├── scripts/                     # numerical experiment runners for each example
 ├── notebooks/                   # paper figures and sweep post-processing
 ├── results/README.md            # generated-output conventions
 ├── environment.yml
 ├── pyproject.toml
-├── CITATION.cff
 └── LICENSE / LICENSES/
 ```
 
@@ -55,17 +54,15 @@ python -m pip install --editable "."
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate        # Linux/macOS
+# source .venv/bin/activate        # Linux/macOS
 # .venv\Scripts\activate       # Windows
 python -m pip install --upgrade pip
 python -m pip install --editable ".[notebooks]"
 ```
 
-The GCBN fitting implementation uses the released package `py-banshee==1.1.2`; no modified copy is vendored in this repository.
+The GCBN fitting implementation uses the released package `py-banshee==1.1.2`.
 
-### PyBANSHEE large-parent compatibility
-
-For larger GCBN parent sets, PyBANSHEE 1.1.2 can overflow when constructing an internal conditioning-set cache key using fixed-width integer arithmetic. `gcbn_fe.gcbn` applies an in-memory compatibility patch that keeps the same cache-key definition but stores it as a Python arbitrary-precision integer. The package installation itself is not modified.
+### PyBANSHEE compatibility
 
 The rank-correlation matrix returned by the public PyBANSHEE interface is mapped back to the latent Gaussian Pearson correlation through
 
@@ -83,16 +80,10 @@ N_fit       = 20,000
 N_MC        = 20,000
 ```
 
-Independent deterministic random streams are used for model fitting, Monte Carlo propagation, root-set generation and metric evaluation. Within each Monte Carlo model comparison, common Gaussian base realizations are used for GT, GP and GCBN so that model differences are not obscured by avoidable sampling variability.
-
-The Wasserstein metric is stage-specific:
+The Wasserstein metric depends on the nature:
 
 - **latent Gaussian models:** standardized closed-form Gaussian Wasserstein-2 distance, `W2^G`;
 - **propagated responses:** standardized sliced Wasserstein-2 distance, `W2^S`;
-- for the scalar pullout-tip quantity, sliced Wasserstein reduces to ordinary one-dimensional Wasserstein-2;
-- the 2D response comparisons use 256 common random projection directions.
-
-The geometry-aware benchmark first constructs the intended material-path pre-covariance pattern. Because this matrix is not positive semidefinite on the supplied mesh, it is spectrally corrected and normalized to unit diagonal before being used as the latent Gaussian reference correlation.
 
 ## Reproducing the paper calculations
 
@@ -100,7 +91,7 @@ The numerical runs and plotting are deliberately separated. Scripts write arrays
 
 ### Example 1 — 1D pullout
 
-Selected paper case and the four physical-marginal pairs:
+Selected paper case and additional four physical-marginal pairs:
 
 ```bash
 python scripts/run_pullout.py
@@ -112,17 +103,17 @@ The dependency-order study used for the latent `k`-convergence figure is separat
 python scripts/run_pullout_order_sweep.py
 ```
 
-Paper figures are produced from:
+Paper figures, however, are produced from:
 
 ```text
 notebooks/01_pullout.ipynb
 ```
 
-The selected model uses `k=7`. On the one-dimensional line mesh, the general mesh-supported construction is exactly equivalent to the corresponding order-`k` Markov-chain parent structure.
+The selected model uses `k=7`.
 
 ### Example 2 — nonstationary 2D diffusion
 
-The full root-count/dependency-order study contains 12 root-set sizes, 25 placements per size and `k=1,2,3` (900 GCBN fits). The corrected paper-scale sweep outputs are already archived in:
+The full root-count/dependency-order study contains 12 root-set sizes, 25 placements per size and `k=1,2,3` (900 GCBN fits). The paper-scale sweep output is archived in:
 
 ```text
 results/reference/root_sweep_nonstationary/
@@ -134,15 +125,15 @@ results/reference/root_sweep_nonstationary/
 python scripts/run_root_sweep.py --jobs 8
 ```
 
-`--jobs` controls the number of parallel worker processes. Newly generated values in `results/generated/root_sweep/` take precedence over the archived reference tables.
+`--jobs` controls the number of parallel worker processes.
 
-The best corrected `k=3` configuration from the archived sweep is roots **401 and 489**; these are stored as `selected_roots` in `configs/diffusion_nonstationary.yaml`. Run the selected forward benchmark with:
+The best `k=3` configuration from the archived sweep is root-set = **[401, 489]**; these are stored as `selected_roots` in `configs/diffusion_nonstationary.yaml`. Run the forward benchmark with:
 
 ```bash
 python scripts/run_nonstationary_diffusion.py
 ```
 
-The figures, including the root-wave schematic, root-placement sensitivity and propagated response fields, are generated from:
+The figures are generated from:
 
 ```text
 notebooks/02_nonstationary_diffusion.ipynb
@@ -163,48 +154,13 @@ notebooks/03_geometry_aware.ipynb
 
 ### Run all paper calculations
 
-The selected roots in `configs/diffusion_nonstationary.yaml` are already synchronized with the corrected archived sweep. The standard reproduction script uses the archived root sweep and runs the selected numerical examples:
-
 ```bash
 bash scripts/reproduce_all.sh
 ```
 
-To additionally regenerate the complete 900-fit root sweep from scratch:
-
-```bash
-REGENERATE_ROOT_SWEEP=1 JOBS=8 bash scripts/reproduce_all.sh
-```
-
-## Main output files
-
-The exact set depends on the example, but the runners primarily produce:
-
-- `summary.json` — fitted GP parameters, adopted GCBN topology and reported W2 values;
-- `latent_covariances.npz` — GT, GP and GCBN latent covariance/correlation matrices;
-- `mc_*.npz` — Monte Carlo response moments;
-- `pert_*.npz` — first-order response moments;
-- root/order sweep CSV files and saved root-sensitivity artifacts for Example 2.
-
-See `results/README.md` for loading `.npz` files.
-
-## Paper-figure notebooks
-
-The notebooks do not rerun the expensive 20,000-sample forward Monte Carlo calculations. They read saved outputs and reproduce the manuscript visualizations.
-
-- `01_pullout.ipynb` — Example 1 latent/input and propagated-response figures, including the four marginal-pair comparison;
-- `02_nonstationary_diffusion.ipynb` — Example 2 mesh/root wave, covariance, root sensitivity and response plots;
-- `03_geometry_aware.ipynb` — Example 3 geometry/path-distance, root wave, covariance and response plots;
-- `04_root_sweep_nonstationary.ipynb` — root/order sweep execution and post-processing (`RUN_SWEEP=False` by default).
-
-The notebooks export PDF figures through the common formatting routines in `gcbn_fe.plotting`.
-
 ## Meshes
 
-The exact meshes used in the manuscript are stored under `meshes/`. The canonical reproduction therefore does not require Gmsh and preserves the element numbering/order used by the graph construction. See `meshes/README.md` for formats.
-
-## Citation
-
-`CITATION.cff` is included so GitHub can expose a **Cite this repository** entry. The paper DOI/repository DOI can be added once available.
+The exact meshes used in the manuscript are stored under `meshes/`.
 
 ## License
 
