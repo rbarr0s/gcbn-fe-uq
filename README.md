@@ -8,8 +8,6 @@ The repository contains the numerical implementation used for three paper exampl
 2. a two-dimensional diffusion problem with a nonstationary reference covariance, including the root-placement/dependency-order study;
 3. a two-dimensional geometry-aware diffusion problem using material-path distances around an X-shaped void.
 
-The repository is intentionally limited to the code, fixed meshes, experiment configurations and post-processing notebooks needed to reproduce the manuscript results. Exploratory notebooks, development archives and regression tests are not included in this paper-facing version.
-
 ## Repository structure
 
 ```text
